@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riverbend · Touchstone 4 web IDE</title>
+<link rel="icon" href="../touchstone-4/favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173f36;background:#f7f5ee;font:15px/1.5 system-ui}header,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 18px}header{background:#173f36;color:white}h1{font:normal 22px Georgia;margin:0 auto 0 0}a{color:inherit}button,select{padding:7px 10px;border:1px solid #9daea7;border-radius:6px;font:inherit;color:#173f36;background:white;cursor:pointer}button:hover{background:#fce3bd}#run{background:#ffc885;border-color:#ffc885}main{display:grid;grid-template-columns:36% 64%;height:calc(100dvh - 62px)}section{display:flex;flex-direction:column;min-width:0;min-height:0}.bar{min-height:66px;border-bottom:1px solid #ccd6d2}.bar strong{margin-right:auto}#editor{background:#142d29;color:#e6f5e9;border-right:1px solid #93aca5}textarea,iframe{flex:1;width:100%;min-height:0;border:0}textarea{background:#102420;color:#eaf1e6;padding:16px;resize:none;font:14px/1.65 Menlo,monospace;tab-size:2}output{display:block;padding:10px 16px;color:#ffdaab;font-size:13px;overflow-wrap:anywhere;max-height:100px;overflow:auto}iframe{background:white}:focus-visible{outline:3px solid #de8641;outline-offset:-3px}
+@media(max-width:900px){main{grid-template-columns:100%;height:auto}#viewer{grid-row:1;height:78dvh}#editor{height:72dvh}.bar{padding:10px}header{font-size:13px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header><img src="../touchstone-4/favicon.svg" width="32" alt=""><h1>Riverbend Yoga Studio · Web IDE</h1><a href="https://github.com/Keepworkin/riverbend-yoga-studio/tree/42b229f3b75f7eb9aeffc4227e9f95af2f44afef" target="_blank" rel="noopener">GitHub</a></header>
+<main>
+<section id="editor" aria-label="Source editor">
+<div class="bar"><select id="file" aria-label="Project file"><option>studio.js</option><option>events.html</option><option>index.html</option><option>services.html</option><option>about.html</option><option>style.css</option><option>favicon.svg</option></select><button id="run" disabled>Run</button><button id="reset" disabled>Reset</button></div>
+<textarea id="code" aria-label="Edit source" spellcheck="false" autocapitalize="off" autocomplete="off" disabled></textarea>
+<output id="log">Loading project files…</output>
+</section>
+<section id="viewer" aria-label="Live preview">
+<div class="bar"><strong>Preview</strong><button id="reload">Reload</button><a href="../touchstone-4/events.html" target="_blank" rel="noopener">Open website ↗</a></div>
+<iframe title="Riverbend live website" id="preview" src="../touchstone-4/events.html"></iframe>
+</section>
+</main>
+<script>
+const base = new URL('../touchstone-4/',location.href);
+const get = id => document.getElementById(id);
+const file=get('file'), code=get('code'), log=get('log'), preview=get('preview');
+const original={}, draft={};
+let current='events.html', testing=false;
+const pages=['index.html','services.html','events.html','about.html'];
+const showFile=()=>{code.value=draft[file.value];code.scrollTop=0};
+function live(){
+ testing=false;
+ preview.removeAttribute('sandbox');
+ preview.removeAttribute('srcdoc');
+ preview.src=new URL(current,base);
+ log.textContent='Live website · Edits stay in this tab. Run tests your draft in a sandbox.';
+}
+preview.onload=()=>{
+ if(!testing){
+  const name=preview.contentWindow.location.pathname.split('/').pop();
+  if(pages.includes(name))current=name;
+ }
+};
+function run(page){
+ testing=true;
+ current=page;
+ const doc=new DOMParser().parseFromString(draft[page],'text/html');
+ const root=doc.createElement('base');root.href=base.href;doc.head.prepend(root);
+ const style=doc.createElement('style');style.textContent=draft['style.css'];
+ doc.querySelector('link[rel="stylesheet"]')?.replaceWith(style);
+ const icon=doc.querySelector('link[rel="icon"]');
+ if(icon)icon.href='data:image/svg+xml,'+encodeURIComponent(draft['favicon.svg']);
+ const bridge=doc.createElement('script');
+ bridge.textContent=`window.onerror=(message,src,line)=>parent.postMessage({error:String(message)+' (line '+line+')'},'*');
+ document.addEventListener('click',e=>{const link=e.target.closest('a');if(link&&link.href.startsWith(document.baseURI)&&link.pathname.endsWith('.html')){e.preventDefault();parent.postMessage({page:link.pathname.split('/').pop()},'*')}});`;
+ doc.head.prepend(bridge);
+ const js=doc.querySelector('script[src="studio.js"]');
+ if(js){js.remove();const script=doc.createElement('script');script.textContent=draft['studio.js'];doc.body.append(script)}
+ preview.setAttribute('sandbox','allow-scripts allow-forms');
+ preview.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;
+ log.textContent='Draft · Browser storage is isolated. Reset restores the live site and all files.';
+}
+window.addEventListener('message',e=>{
+ if(!testing||e.source!==preview.contentWindow||!e.data)return;
+ if(pages.includes(e.data.page))run(e.data.page);
+ if(e.data.error)log.textContent=String(e.data.error).slice(0,200);
+});
+get('reload').onclick=()=>{if(testing)run(current);else preview.contentWindow.location.reload()};
+Promise.all([...file.options].map(async option=>{
+ const name=option.value;
+ const response=await fetch(new URL(name,base));
+ if(!response.ok)throw Error(name);
+ original[name]=draft[name]=await response.text();
+})).then(()=>{
+ showFile();code.disabled=get('run').disabled=get('reset').disabled=false;
+ file.onchange=showFile;
+ code.oninput=()=>{draft[file.value]=code.value;log.textContent='Unsaved draft · Run to preview edits in this tab.'};
+ get('run').onclick=()=>run(pages.includes(file.value)?file.value:file.value==='studio.js'?'events.html':current);
+ get('reset').onclick=()=>{Object.assign(draft,original);showFile();live()};
+ log.textContent='Live website · Edits stay in this tab. Use Run to test a draft.';
+}).catch(()=>{log.textContent='Source unavailable. Reload this tab or open GitHub.'});
+</script>
+</body>
+</html>
