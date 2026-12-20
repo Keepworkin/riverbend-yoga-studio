@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>January workshops | Riverbend Yoga Studio</title>
   <link rel="stylesheet" href="style.css">
+  <script src="studio.js" defer></script>
 </head>
 <body>
   <header>
@@ -30,7 +31,19 @@
       <li>January 9 at 11 am · Chair Yoga Basics with Maya</li>
       <li>January 23 at 11 am · Balance Basics with Alex</li>
     </ul>
-    </div></div><h2 id="request">Request a spot</h2>
+    </div></div><section class="finder">
+      <h2>Find a class</h2>
+      <label for="goal">What would you like to try?</label>
+      <select id="goal">
+        <option value="">Choose a preference</option>
+        <option value="chair">Practice in a chair</option>
+        <option value="evening">Move after work</option>
+        <option value="relax">Unwind on the weekend</option>
+      </select>
+      <p id="result" role="status"></p>
+      <a href="#request">Go to the request form</a>
+    </section>
+    <h2 id="request">Request a spot</h2>
     <p>This practice form checks your entries on this page.
       It does not send a request or reserve a spot.</p>
     <form method="dialog">
@@ -40,13 +53,13 @@
           <input id="name" name="name" type="text" autocomplete="name" required></p>
         <p><label for="email">Email (required)</label>
           <input id="email" name="email" type="email" autocomplete="email" required></p>
-        <p><label for="phone">Phone for callbacks (optional)</label>
-          <input id="phone" name="phone" type="tel" autocomplete="tel"></p>
         <label for="contact">Preferred contact method</label>
         <select id="contact" name="contact">
           <option>Email</option>
           <option>Phone</option>
         </select>
+        <p><label for="phone">Phone (required for callbacks)</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel"></p>
       </fieldset>
       <fieldset>
         <legend>Class details</legend>
@@ -71,6 +84,7 @@
         <textarea id="message" name="message" rows="4" cols="26" maxlength="500"></textarea>
       </fieldset>
       <button type="submit">Check request</button>
+    <p role="status" id="status"></p>
     </form>
   </main>
   <footer>
