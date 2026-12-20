@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>January workshops | Riverbend Yoga Studio</title>
+</head>
+<body>
+  <header>
+    <p>Riverbend Yoga Studio</p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="services.html">Classes and pricing</a></li>
+        <li><a href="about.html">About the studio</a></li>
+        <li><a href="events.html" aria-current="page">Workshops and requests</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <h1>January workshops</h1>
+    <figure>
+      <img src="media/yoga-workshop_c.png" width="230"
+        alt="An instructor facing a seated group on yoga mats">
+      <figcaption>Our workshops start with a seated group warmup.</figcaption>
+    </figure>
+    <h2>January 2027</h2>
+    <ul>
+      <li>January 9 at 11 am · Chair Yoga Basics with Maya</li>
+      <li>January 23 at 11 am · Balance Basics with Alex</li>
+    </ul>
+    <h2 id="request">Request a spot</h2>
+    <p>This practice form checks your entries on this page.
+      It does not send a request or reserve a spot.</p>
+    <form method="dialog">
+      <fieldset>
+        <legend>Contact information</legend>
+        <p><label for="name">Name (required)</label>
+          <input id="name" name="name" type="text" autocomplete="name" required></p>
+        <p><label for="email">Email (required)</label>
+          <input id="email" name="email" type="email" autocomplete="email" required></p>
+        <p><label for="phone">Phone for callbacks (optional)</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel"></p>
+        <label for="contact">Preferred contact method</label>
+        <select id="contact" name="contact">
+          <option>Email</option>
+          <option>Phone</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>Class details</legend>
+        <label for="interest">Class or workshop (required)</label>
+        <select id="interest" name="interest" required>
+          <option value="">Choose one</option>
+          <option>Chair Yoga Basics</option>
+          <option>Balance Basics</option>
+          <option>Gentle Yoga</option>
+          <option>Vinyasa</option>
+          <option>Restorative Yoga</option>
+          <option>Private session</option>
+        </select>
+        <p><label for="level">Experience level</label>
+          <select id="level" name="level">
+            <option>First class</option>
+            <option>Some experience</option>
+            <option>Regular practice</option>
+          </select></p>
+        <label for="message">Message or access requests (optional)</label>
+        <br>
+        <textarea id="message" name="message" rows="4" cols="26" maxlength="500"></textarea>
+      </fieldset>
+      <button type="submit">Check request</button>
+    </form>
+  </main>
+  <footer>
+    <p>Riverbend Yoga Studio &copy; 2026</p>
+  </footer>
+</body>
+</html>
