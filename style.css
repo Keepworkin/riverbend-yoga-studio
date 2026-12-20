@@ -41,3 +41,5 @@ footer { margin-top: 3rem; padding: 1rem 0; border-top: 1px solid; }
   .welcome { padding: 3rem 0; }
   .row img { max-height: 480px; object-fit: cover; }
 }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 1rem; top: 1rem; padding: 1em; background: #faf7ef; }
